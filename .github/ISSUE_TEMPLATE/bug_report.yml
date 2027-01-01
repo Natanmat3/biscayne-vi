@@ -1,0 +1,134 @@
+name: Bug, crash ou queda de FPS
+description: Relate um travamento, erro gráfico, bug no launcher ou queda de desempenho no Biscayne.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por testar o **Biscayne**! Para resolver o problema rápido, gere o pacote de diagnóstico redigido diretamente dentro do app:
+        1. Reproduza o problema por **2 a 5 minutos** sem trocar de monitor no meio da sessão.
+        2. Clique em **Exportar logs** (canto superior direito) ou vá em **Sistema → Logs → Exportar .zip (Redigido)**.
+        3. Arraste o arquivo `biscayne-diagnostics-*.zip` gerado para o campo de logs abaixo.
+
+        Consulte o guia completo em [docs/LOGGING.md](https://github.com/Natanmat3/biscayne-vi/blob/main/docs/LOGGING.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: Versão / Build do Biscayne
+      description: Informe o Build ID ou tag da release (visível em 00-summary.txt ou no rodapé do launcher).
+      placeholder: Pass 24 (529538103050-20261226033000)
+    validations:
+      required: true
+
+  - type: input
+    id: gpu
+    attributes:
+      label: Placa de vídeo (GPU) e VRAM
+      placeholder: RTX 3050 Laptop 4 GB / RTX 4070 12 GB
+    validations:
+      required: true
+
+  - type: input
+    id: driver
+    attributes:
+      label: Versão do driver da GPU
+      description: Informe o fabricante e a versão exata (ex. NVIDIA 595.79, AMD Adrenalin, Mesa).
+      placeholder: NVIDIA 595.79
+    validations:
+      required: true
+
+  - type: input
+    id: cpu-ram
+    attributes:
+      label: Processador (CPU) e RAM
+      placeholder: Ryzen 5 6600H, 16 GB DDR5
+    validations:
+      required: true
+
+  - type: input
+    id: display
+    attributes:
+      label: Monitor utilizado na sessão
+      description: Informe se jogou na tela interna do notebook, monitor externo (HDMI/DP) ou setup multi-monitor (isso afeta diretamente VRAM e latência em notebooks híbridos).
+      placeholder: Tela interna 1920x1080 120Hz (1 monitor ativo)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: console
+    attributes:
+      label: Perfil de console
+      options:
+        - Series S
+        - Series X
+        - PS5 Pro
+    validations:
+      required: true
+
+  - type: input
+    id: settings
+    attributes:
+      label: Resolução, upscaler e frame generation
+      placeholder: 1920x1080, DLSS Balanced (INT8), XeFG 2x
+    validations:
+      required: true
+
+  - type: dropdown
+    id: when
+    attributes:
+      label: Quando o problema acontece?
+      options:
+        - Preparando shaders
+        - Abrindo o jogo / tela de carregamento
+        - Durante gameplay (externo)
+        - Durante gameplay (ambiente interno)
+        - Em cutscene
+        - No launcher Biscayne
+        - Outro
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o comportamento esperado, o que ocorreu e o código de erro exato (ex. 0x887A0005, 0xC0000005 ou queda de FPS). Prints do overlay F9 ajudam muito.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Carregue o save em área interna / externa
+        2. Jogue por 3 minutos no mesmo monitor
+        3. Observe a queda de FPS ou erro
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Pacote de diagnóstico (.zip redigido) — Obrigatório
+      description: |
+        **Arraste e solte o arquivo `biscayne-diagnostics-*.zip` aqui.**
+        - Gerado com 1 clique no app: **Exportar logs** ou **Sistema → Logs → Exportar .zip (Redigido)**.
+        - Pastas locais (`<GAME>`, `<DATA>`, `<CACHE>`, `<APP>`), nome de usuário do Windows, IPs e variáveis sensíveis são removidos automaticamente.
+        - **NUNCA anexe** arquivos do jogo (`.rpf`, `.exe`), DLLs proprietárias (`nvngx_*.dll`, `libxess*.dll`), saves ou dumps `.dmp` brutos.
+      placeholder: Arraste aqui o arquivo biscayne-diagnostics-YYYYMMDD-HHMMSSZ.zip (ou cole 00-summary.txt)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verificações antes de enviar
+      options:
+        - label: Anexei o pacote .zip redigido (ou revisei manualmente para não expor caminhos pessoais, saves ou arquivos do jogo).
+          required: true
+        - label: Em caso de travamento da GPU (0x887A0005/0006), ativei "Diagnóstico de falha da GPU" em Configurações → Avançado.
+          required: false
+        - label: Verifiquei a aba Sistema → Saúde no Biscayne.
+          required: false

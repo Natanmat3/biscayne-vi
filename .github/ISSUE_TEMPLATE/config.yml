@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guia completo de coleta e envio de logs (PT-BR / EN)
+    url: https://github.com/Natanmat3/biscayne-vi/blob/main/docs/LOGGING.md
+    about: Passo a passo para gerar o pacote .zip redigido dentro do Biscayne e boas práticas para crashes ou quedas de FPS.
+  - name: Créditos e licenciamento upstream (GPL-3.0)
+    url: https://github.com/Natanmat3/biscayne-vi/blob/main/CREDITS.md
+    about: Atribuição completa aos projetos originais e colaboradores da comunidade.

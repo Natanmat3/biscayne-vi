@@ -1,0 +1,27 @@
+[package]
+name = "biscayne-setup"
+version = "1.0.0"
+edition = "2024"
+description = "Offline Windows installer for Biscayne (GPL-3.0)"
+license = "GPL-3.0-only"
+
+[workspace]
+
+[dependencies]
+sha2 = "0.10"
+zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
