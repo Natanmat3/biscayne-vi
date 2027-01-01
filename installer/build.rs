@@ -53,8 +53,8 @@ fn compile_windows_resources(out_dir: &Path, manifest_dir: &Path) {
     let rc_content = format!(
         r#"1 ICON "{icon_escaped}"
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 2,0,0,0
+PRODUCTVERSION 2,0,0,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -64,12 +64,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Natanmat3\0"
       VALUE "FileDescription", "Biscayne Offline Installer\0"
-      VALUE "FileVersion", "1.0.0.0\0"
+      VALUE "FileVersion", "2.0.0.0\0"
       VALUE "InternalName", "Biscayne-Setup\0"
       VALUE "LegalCopyright", "GNU GPL-3.0\0"
-      VALUE "OriginalFilename", "Biscayne-Setup-v1.0.0-win64.exe\0"
+      VALUE "OriginalFilename", "Biscayne-Setup-v2.0.0-win64.exe\0"
       VALUE "ProductName", "Biscayne\0"
-      VALUE "ProductVersion", "1.0.0\0"
+      VALUE "ProductVersion", "2.0.0\0"
     END
   END
   BLOCK "VarFileInfo"

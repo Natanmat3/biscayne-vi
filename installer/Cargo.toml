@@ -1,6 +1,6 @@
 [package]
 name = "biscayne-setup"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2024"
 description = "Offline Windows installer for Biscayne (GPL-3.0)"
 license = "GPL-3.0-only"

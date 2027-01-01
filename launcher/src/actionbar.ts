@@ -44,18 +44,20 @@ function actionbar(): string {
   </footer>`
 }
 
-/** Play itself: the view with a large Play button on it. It mirrors the bar, which begins below it. */
+/** Biscayne v2.0 Bento Command Deck: framed launch panel + telemetry strip + quick operations. */
 function home(): string {
   return `<div class="home" id="home">
     <div class="home-view" id="home-view">
       ${scene()}
-      <button type="button" class="home-status" id="home-status" data-action="rail-status">
-        <strong id="home-title"></strong>
-        <span id="home-detail"></span>
-      </button>
-      <label class="home-after" id="home-after-label" hidden>
-        <input type="checkbox" id="home-after">${tx('Play when done')}
-      </label>
+      <div class="home-lead">
+        <button type="button" class="home-status" id="home-status" data-action="rail-status">
+          <strong id="home-title"></strong>
+          <span id="home-detail"></span>
+        </button>
+        <label class="home-after" id="home-after-label" hidden>
+          <input type="checkbox" id="home-after">${tx('Play when done')}
+        </label>
+      </div>
       <div class="launch-group">
         <button type="button" class="btn primary btn-launch" id="home-launch" data-action="topbar-launch" disabled></button>
         <button type="button" class="btn primary" id="home-more" popovertarget="launch-menu" aria-label="${tx('More launch options')}" title="${tx('More launch options')}">${icons.chevron}</button>
@@ -63,6 +65,11 @@ function home(): string {
       <div class="shader-progress" id="home-progress" hidden></div>
     </div>
     <dl class="home-facts" id="home-facts"></dl>
+    <div class="home-quick" role="group" aria-label="${tx('Quick actions')}">
+      <button type="button" class="btn" data-jump-settings="graphics">${icons.settings}<span>${tx('Graphics settings')}</span></button>
+      <button type="button" class="btn" data-tab="Setup">${icons.setup}<span>${tx('System Health')}</span></button>
+      <button type="button" class="btn" data-action="export-diagnostics-zip">${icons.download}<span>${tx('Export .zip (Redacted)')}</span></button>
+    </div>
     <div class="home-foot">
       <button type="button" class="rail-update-btn" id="home-version" popovertarget="update-menu"></button>
       <span class="home-hint" id="home-hint"></span>

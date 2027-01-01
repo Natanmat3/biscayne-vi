@@ -452,14 +452,16 @@ export function positionMarks(): void {
     const selected = mark.parentElement?.querySelector<HTMLElement>('[aria-selected=true]')
     mark.style.setProperty('--x', (selected ? selected.offsetLeft : 0) + 'px')
     mark.style.setProperty('--w', (selected ? selected.offsetWidth : 0) + 'px')
-    // Paint the initial selection at full width. Only subsequent moves slide.
+    mark.style.setProperty('--y', (selected ? selected.offsetTop : 0) + 'px')
+    mark.style.setProperty('--h', (selected ? selected.offsetHeight : 0) + 'px')
+    // Paint the initial selection at full width/height. Only subsequent moves slide.
     if (selected && !mark.classList.contains('placed')) {
       mark.getBoundingClientRect()
       mark.classList.add('placed')
     }
-    // Scroll only the row of tabs. scrollIntoView would also move the page.
+    // Scroll only horizontal tab tracks. scrollIntoView would also move the page.
     const track = mark.parentElement
-    if (selected && track && track.scrollWidth > track.clientWidth) {
+    if (selected && track && mark.classList.contains('ul') && track.scrollWidth > track.clientWidth) {
       const row = track.getBoundingClientRect(), tab = selected.getBoundingClientRect()
       track.scrollLeft += Math.min(0, tab.left - row.left) + Math.max(0, tab.right - row.right)
     }
@@ -470,6 +472,8 @@ export function positionMarks(): void {
 function markPlace(): void {
   const canvas = el('canvas')
   if (canvas) canvas.dataset.screen = state.tab
+  const ctx = el('titlebar-ctx')
+  if (ctx) ctx.textContent = t(state.tab)
   for (const btn of document.querySelectorAll<HTMLButtonElement>('.nav [role="tab"][data-tab]')) {
     const selected = btn.dataset.tab === primaryTab()
     btn.setAttribute('aria-selected', String(selected))
@@ -1035,22 +1039,13 @@ async function syncWindowMaxState(): Promise<void> {
 let shellObserver: ResizeObserver | undefined
 
 function fitTopBar(): void {
+  const frame = el('app-frame')
   const top = app.querySelector<HTMLElement>('.top')
-  const nav = top?.querySelector<HTMLElement>('.nav')
-  if (!top || !nav) return
-  // Measure only tab boxes. The animated slab and badge can extend beyond them.
-  const tabs = nav.querySelectorAll<HTMLElement>('.nv:not([hidden])')
-  const overflows = () => {
-    const first = tabs[0].getBoundingClientRect()
-    const last = tabs[tabs.length - 1].getBoundingClientRect()
-    const span = Math.max(first.right, last.right) - Math.min(first.left, last.left)
-    const padding = parseFloat(getComputedStyle(nav).paddingInlineStart)
-    return span + 2 * padding > nav.getBoundingClientRect().width + 0.5
-  }
-  top.classList.remove('compact-links', 'icon-links')
-  if (!overflows()) return
-  top.classList.add('compact-links')
-  if (overflows()) top.classList.add('icon-links')
+  if (!top) return
+  const narrow = window.innerWidth <= 820
+  top.classList.toggle('compact-links', window.innerWidth <= 980 && !narrow)
+  top.classList.toggle('icon-links', narrow)
+  frame?.classList.toggle('rail-collapsed', narrow)
 }
 
 /** The header shows the upper end of the sky on Play, so both need its height. */
@@ -1082,10 +1077,47 @@ function mountShell(): void {
   window.addEventListener('resize', fitShell)
   void document.fonts.ready.then(fitShell)
   const exportTitle = tx('Export redacted diagnostic bundle (.zip)')
+  const paletteTitle = tx('Palette Studio')
+  const navIcons: Record<string, string> = {
+    Play: icons.play,
+    Settings: icons.settings,
+    Saves: icons.folder,
+    Mods: icons.mods,
+    System: icons.setup,
+  }
   closeDropdown(app)
   app.innerHTML = `
     <div class="app-frame" id="app-frame" data-home="false">
+      <aside class="top" aria-label="${tx('Navigation')}">
+        <div class="brand" data-tauri-drag-region>
+          <img class="brand-mark" src="/brand/icon.svg" alt="" width="34" height="34" draggable="false">
+          <div class="brand-copy" data-tauri-drag-region>
+            <b data-tauri-drag-region>Biscayne</b>
+            <span class="brand-sub" data-tauri-drag-region>${tx('Offline · Pass 24')}</span>
+          </div>
+        </div>
+        <nav class="nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
+          <span class="slab"></span>
+          ${primary.map(id => `<button class="nv" id="tab-${id}" role="tab" data-tab="${id}" aria-controls="page-${id}"
+            aria-selected="${id === primaryTab()}" title="${tx(id)}">
+            <span class="nv-ico" aria-hidden="true">${navIcons[id] ?? ''}</span>
+            <span class="nv-lbl">${tx(id)}</span>
+            ${id === 'System' ? '<span class="badge" id="nav-badge-system" aria-hidden="true" hidden></span>' : ''}
+          </button>`).join('')}
+        </nav>
+        <div class="grow" data-tauri-drag-region></div>
+        <div class="rail-tools">
+          <button type="button" class="rail-tool" data-action="open-palette" aria-label="${paletteTitle}" title="${paletteTitle}">
+            ${icons.palette}<span class="nv-lbl">${tx('Theme')}</span>
+          </button>
+          <button type="button" class="hub-link" data-action="export-diagnostics-zip" aria-label="${exportTitle}" title="${exportTitle}">
+            ${icons.download}<span>${tx('Export logs')}</span>
+          </button>
+        </div>
+      </aside>
+
       <div class="titlebar" data-tauri-drag-region>
+        <span class="titlebar-ctx" id="titlebar-ctx" data-tauri-drag-region></span>
         <div class="win-controls" role="group" aria-label="${tx('Window controls')}">
           <button type="button" class="win-btn" data-action="win-min" title="${tx('Minimize')}" aria-label="${tx('Minimize window')}">${icons.winMin}</button>
           <button type="button" class="win-btn" id="win-max-btn" data-action="win-max" title="${tx('Maximize')}" aria-label="${tx('Maximize window')}">${icons.winMax}</button>
@@ -1093,55 +1125,43 @@ function mountShell(): void {
         </div>
       </div>
 
-      <header class="top" data-tauri-drag-region>
-        <div class="brand" data-tauri-drag-region><img class="brand-mark" src="/brand/icon.svg" alt="" width="36" height="36" draggable="false"><b data-tauri-drag-region>Biscayne</b></div>
-        <nav class="nav" role="tablist" aria-label="${tx('Primary views')}">
-          <span class="slab"></span>
-          ${primary.map(id => `<button class="nv" id="tab-${id}" role="tab" data-tab="${id}" aria-controls="page-${id}"
-            aria-selected="${id === primaryTab()}">${tx(id)}
-            ${id === 'System' ? '<span class="badge" id="nav-badge-system" aria-hidden="true" hidden></span>' : ''}
-          </button>`).join('')}
-        </nav>
-        <div class="grow" data-tauri-drag-region></div>
-        <button type="button" class="hub-link" data-action="export-diagnostics-zip" aria-label="${exportTitle}" title="${exportTitle}">
-          ${icons.download}<span>${tx('Export logs')}</span>
-        </button>
-      </header>
-      <div class="notices" id="notices">
-        <div class="notice error" id="core-mismatch" role="alert" hidden></div>
-        <div class="notice" id="notice" role="status" hidden></div>
-        <div class="launch-notices">${launchNotices()}</div>
-      </div>
-      <main class="canvas" id="canvas">
-        <section class="page" id="page-Play" data-page="Play" role="tabpanel" aria-labelledby="tab-Play">
-          <div class="page-title" aria-hidden="true">${tx('Play')}</div>
-          <div class="pane" id="pane-Play"></div>
-          ${home()}
-          ${shaderDrawer()}
-        </section>
-        <div class="after-play">
-          <section class="page" id="page-Settings" data-page="Settings" role="tabpanel" aria-labelledby="tab-Settings">
-            <div class="page-title" aria-hidden="true">${tx('Settings')}</div>
-            <div class="pane" id="pane-Settings"></div>
-          </section>
-          <section class="page" id="page-Saves" data-page="Saves" role="tabpanel" aria-labelledby="tab-Saves">
-            <div class="page-title" aria-hidden="true">${tx('Saves')}</div>
-            <div class="pane" id="pane-Saves"></div>
-          </section>
-          <section class="page" id="page-Mods" data-page="Mods" role="tabpanel" aria-labelledby="tab-Mods">
-            <div class="page-title" aria-hidden="true">${tx('Mods')}</div>
-            <div class="pane" id="pane-Mods"></div>
-          </section>
-          <section class="page" id="page-System" data-page="System" role="tabpanel" aria-labelledby="tab-System">
-            <div class="page-title" aria-hidden="true">${tx('System')}</div>
-            <div id="section-tabs" class="tabs"></div>
-            ${renderLogActions()}
-            <div class="pane" id="pane-System"></div>
-          </section>
-          ${actionbar()}
+      <div class="workspace">
+        <div class="notices" id="notices">
+          <div class="notice error" id="core-mismatch" role="alert" hidden></div>
+          <div class="notice" id="notice" role="status" hidden></div>
+          <div class="launch-notices">${launchNotices()}</div>
         </div>
-      </main>
-      <div class="update-banner" id="update-progress" role="status" hidden></div>
+        <main class="canvas" id="canvas">
+          <section class="page" id="page-Play" data-page="Play" role="tabpanel" aria-labelledby="tab-Play">
+            <div class="page-title" aria-hidden="true">${tx('Play')}</div>
+            <div class="pane" id="pane-Play"></div>
+            ${home()}
+            ${shaderDrawer()}
+          </section>
+          <div class="after-play">
+            <section class="page" id="page-Settings" data-page="Settings" role="tabpanel" aria-labelledby="tab-Settings">
+              <div class="page-title" aria-hidden="true">${tx('Settings')}</div>
+              <div class="pane" id="pane-Settings"></div>
+            </section>
+            <section class="page" id="page-Saves" data-page="Saves" role="tabpanel" aria-labelledby="tab-Saves">
+              <div class="page-title" aria-hidden="true">${tx('Saves')}</div>
+              <div class="pane" id="pane-Saves"></div>
+            </section>
+            <section class="page" id="page-Mods" data-page="Mods" role="tabpanel" aria-labelledby="tab-Mods">
+              <div class="page-title" aria-hidden="true">${tx('Mods')}</div>
+              <div class="pane" id="pane-Mods"></div>
+            </section>
+            <section class="page" id="page-System" data-page="System" role="tabpanel" aria-labelledby="tab-System">
+              <div class="page-title" aria-hidden="true">${tx('System')}</div>
+              <div id="section-tabs" class="tabs"></div>
+              ${renderLogActions()}
+              <div class="pane" id="pane-System"></div>
+            </section>
+            ${actionbar()}
+          </div>
+        </main>
+        <div class="update-banner" id="update-progress" role="status" hidden></div>
+      </div>
     </div>
 
     <div class="drawer-backdrop" id="drawer-backdrop"></div>

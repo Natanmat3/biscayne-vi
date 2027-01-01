@@ -2362,4 +2362,8 @@ export default {
   "Click Export .zip (Redacted) — packages the last disk session from launcher.log, live console, active LARP_* flags, connected displays, settings overrides, and DLSS log.": "Clique em “Exportar .zip (Redigido)” — empacota a última sessão do launcher.log em disco, o console ao vivo, flags LARP_* ativas, monitores conectados, ajustes salvos e o log do DLSS.",
   "Attach the generated .zip to your GitHub Issue. Local folders, Windows usernames, and IPs are removed automatically.": "Anexe o arquivo .zip gerado na Issue do GitHub. Pastas locais, nome de usuário do Windows e IPs são removidos automaticamente.",
   "Tip: for GPU hangs (0x887A0005 / 0x887A0006), enable GPU Crash Diagnostics in Settings → Advanced before reproducing.": "Dica: em travamentos de GPU (0x887A0005 / 0x887A0006), ative “Diagnóstico de falha da GPU” em Configurações → Avançado antes de reproduzir.",
+  "Offline · Pass 24": "Offline · Pass 24",
+  "Navigation": "Navegação",
+  "Quick actions": "Ações rápidas",
+  "System Health": "Saúde do sistema",
 } satisfies Record<string, string>

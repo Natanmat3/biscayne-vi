@@ -19,17 +19,17 @@
 
 Acesse a aba **[Releases](https://github.com/Natanmat3/biscayne-vi/releases/latest)** e baixe o instalador executável:
 
-1. Baixe **`Biscayne-Setup-v1.0.0-win64.exe`** (ou o arquivo portátil `Biscayne-v1.0.0-win64-portable.zip`) e confira o hash em `SHA256SUMS.txt`.
-2. Execute **`Biscayne-Setup-v1.0.0-win64.exe`** com dois cliques.
-   - Instala automaticamente o **Launcher Biscayne**, o **Core Pass 24 Offline** (`vodka-continued.exe`), os **184 arquivos open-source de `shader-replace/`**, licenças (`GPL-3.0`, `CREDITS.md`) e o guia `LOGGING.md` em `%LOCALAPPDATA%\VODKA`.
+1. Baixe **`Biscayne-Setup-v2.0.0-win64.exe`** (ou o arquivo portátil `Biscayne-v2.0.0-win64-portable.zip`) e confira o hash em `SHA256SUMS.txt`.
+2. Execute **`Biscayne-Setup-v2.0.0-win64.exe`** com dois cliques.
+   - Instala automaticamente o **Launcher Biscayne v2.0** (layout Command Deck com menu lateral fixo + dashboard Bento), o **Core Pass 24 Offline** (`vodka-continued.exe`), os **184 arquivos open-source de `shader-replace/`**, licenças (`GPL-3.0`, `CREDITS.md`) e o guia `LOGGING.md` em `%LOCALAPPDATA%\VODKA`.
    - **Preserva** seus saves, `settings.ini`, `launcher-config.json`, runtimes e mods já existentes, e faz **backup automático** dos executáveis anteriores em `backup-before-biscayne-<data>/`.
    - Cria atalhos **Biscayne** na Área de Trabalho e no Menu Iniciar.
    - **100% offline e auditável:** o código-fonte completo do instalador está em [`installer/`](installer/) e possui zero imports de rede (`PE_NET_IMPORTS=[]`).
 3. Opções avançadas de linha de comando do instalador:
    ```powershell
-   .\Biscayne-Setup-v1.0.0-win64.exe --dir "D:\MeuBiscayne"   # pasta personalizada
-   .\Biscayne-Setup-v1.0.0-win64.exe --silent --no-shortcuts  # instalação silenciosa
-   .\Biscayne-Setup-v1.0.0-win64.exe --verify-only            # valida SHA-256 interno sem extrair
+   .\Biscayne-Setup-v2.0.0-win64.exe --dir "D:\MeuBiscayne"   # pasta personalizada
+   .\Biscayne-Setup-v2.0.0-win64.exe --silent --no-shortcuts  # instalação silenciosa
+   .\Biscayne-Setup-v2.0.0-win64.exe --verify-only            # valida SHA-256 interno sem extrair
    ```
 
 > **Primeira instalação?** Depois de abrir o Biscayne, aponte a pasta do jogo em **Configurações → Launcher → Pastas** e coloque seus runtimes D3D12/upscaler na pasta de instalação (o instalador nunca distribui DLLs proprietárias).
@@ -38,8 +38,9 @@ Acesse a aba **[Releases](https://github.com/Natanmat3/biscayne-vi/releases/late
 
 ## O que muda no Biscayne
 
-### 1. Nova Identidade e Interface (Launcher Desktop)
-- **Identidade visual Biscayne**: paleta escura de alto contraste (**ardósia marinha `#0c1117` + âmbar quente `#f09a36`**), ícone geométrico próprio, horizonte minimalista de Biscayne Bay e tipografia numérica tabular (`tabular-nums`) em telemetria e logs — validada com contraste WCAG AA (`>= 4.5:1`).
+### 1. Nova Identidade e Interface — Command Deck v2.0 (Launcher Desktop)
+- **Layout Command Deck próprio (Biscayne v2.0):** menu lateral esquerdo fixo (`224 px`, recolhe automaticamente para `68 px` em janelas compactas) com ícones em todas as abas (`Jogar`, `Configurações`, `Saves`, `Mods`, `Sistema`), indicador deslizante vertical, barra superior fina de `40 px`, dashboard inicial em **Bento** (painel de lançamento + faixa de telemetria Hardware/Tela/Shaders/VRAM + barra de ações rápidas) e geometria técnica uniforme de `8–12 px` em toda a interface.
+- **Paleta Biscayne:** ardósia marinha `#0c1117` + âmbar quente `#f09a36`, ícone geométrico próprio e tipografia numérica tabular (`tabular-nums`) — validada com contraste WCAG AA (`>= 4.5:1`) em todos os 6 temas e **0 alertas** no auditor visual `impeccable`.
 - **100% Offline por padrão**: nenhuma telemetria remota, nenhum auto-updater externo, nenhum envio automático de crash reports e bloqueio rígido de URLs externas no launcher (verificável por tabela de imports PE: zero DLLs de rede nos executáveis finais).
 - **Compatibilidade total de dados**: preserva o diretório de configuração existente (`%APPDATA%\app.skuza.vodka`) para que saves, `settings.ini`, `launcher-config.json` e o cache de shaders continuem funcionando sem migração destrutiva.
 - **Exportação de Diagnóstico em 1 Clique (`.zip` Redigido)**: botão **Exportar logs** no cabeçalho superior, em **Sistema → Logs**, **Sistema → Saúde** e no **Cartão de Crash**, gerando automaticamente um pacote `.zip` pronto para compartilhar em Issues do GitHub.
